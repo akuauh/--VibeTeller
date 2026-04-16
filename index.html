@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>塔罗时间流运势解读</title>
+<style>
+body{background:#141422;color:#f0f0f0;font-family:system-ui,sans-serif;padding:22px;margin:0;}
+.container{max-width:620px;margin:0 auto;}
+.card-group{margin:30px 0;}
+.card-group h4{margin-bottom:12px;font-size:16px;color:#ffdf70;}
+.btn{padding:10px 15px;margin:6px 4px;border:1px solid #777;border-radius:8px;background:transparent;color:#eee;cursor:pointer;font-size:14px;}
+.btn.active{background:#ffdf70;color:#111;border-color:#ffdf70;font-weight:bold;}
+.select-box{margin:26px 0;}
+select{width:100%;padding:12px 14px;border-radius:9px;background:#1f1f35;color:#fff;border:1px solid #555;font-size:15px;}
+.go-btn{width:100%;padding:16px;background:linear-gradient(90deg,#ffdf70,#ffc107);color:#111;border:none;border-radius:12px;font-size:17px;font-weight:bold;margin-top:10px;cursor:pointer;}
+#result{margin-top:32px;padding:24px;border:1px solid #ffdf70;border-radius:14px;display:none;line-height:1.7;}
+#result p{margin:10px 0;}
+#result b{color:#ffdf70;font-size:15px;}
+</style>
+</head>
+<body>
+<div class="container">
+<h2 style="text-align:center;color:#ffdf70;margin-bottom:8px;">塔罗时间流运势解读</h2>
+<p style="text-align:center;color:#aaa;font-size:14px;margin-bottom:30px;">过去 · 现在 · 未来 · 深度解读</p>
+
+<div class="card-group">
+<h4>① 过去：成因与过往</h4>
+<div id="pastBtns"></div>
+</div>
+
+<div class="card-group">
+<h4>② 现在：现状与内心</h4>
+<div id="presentBtns"></div>
+</div>
+
+<div class="card-group">
+<h4>③ 未来：走向与结果</h4>
+<div id="futureBtns"></div>
+</div>
+
+<div class="select-box">
+<h4>④ 选择解读领域</h4>
+<select id="category">
+<option>婚姻情感</option>
+<option>复合挽回</option>
+<option>事业财运</option>
+<option>学业考试</option>
+<option>家庭人际</option>
+<option>自我成长与觉醒</option>
+</select>
+</div>
+
+<button class="go-btn" onclick="generateReading()">生成完整解读</button>
+
+<div id="result"></div>
+</div>
+
+<script>
+const tarot = [
+{
+name:"愚人",
+past:"你曾带着全然的信任与天真进入这段关系，忽略现实隐患，把情绪与未来完全寄托在对方身上，以为勇敢奔赴就能换来安稳，却在毫无防备中承受了关系里最直接的消耗与落差。",
+present:"当下你站在清醒与迷茫的边界，既不愿再回到过去的妥协状态，又对未知的离开感到不安，内心反复拉扯，既想挣脱束缚又害怕独自面对后续的生活压力。",
+future:"你终将放下所有执念与捆绑，以全新姿态重启人生，愚人能量代表自由与新生，未来你会不再被他人定义，不再为关系内耗，真正为自己而活，找回最初的勇气与轻松。"
+},
+{
+name:"魔术师",
+past:"过去你具备极强的行动力与沟通能力，愿意为关系付出与经营，也努力平衡家庭与自我，试图用自己的能力稳住局面，只是你的付出常常不被看见甚至被当作理所当然。",
+present:"现在你感到能力被压制，表达受阻，明明有想法却无法落地，想沟通却总被否定或忽视，内在能量被压抑，处于有力使不出、有理说不清的被动状态。",
+future:"未来你将重新掌控人生主动权，找回清晰的思路与执行力，不再被他人牵制，能理性规划自己的生活与财务，用自身能力创造稳定与安全感，成为自己人生的主导者。"
+},
+{
+name:"女祭司",
+past:"你一直习惯隐藏真实情绪，习惯沉默忍耐，靠直觉感知关系里的不对劲，很多委屈与不安都藏在心里，不愿对外表露，看似冷静疏离，实则内心早已千疮百孔。",
+present:"当下你进入深度内省阶段，不再急于向外寻求答案，而是开始倾听自己的直觉，你已经隐约看清关系的本质与对方的真实想法，只是还需要时间彻底下定决心。",
+future:"你的直觉会成为最坚定的指引，未来你将看透所有伪装与谎言，不再自我欺骗，做出最符合内心的选择，内在力量觉醒，不再依赖他人认可获得安全感。"
+},
+{
+name:"恋人",
+past:"过去你为这段感情做过重要的人生选择，放弃过自我空间、朋友甚至发展机会，只因你相信彼此的契合与未来，把对方当作人生里最重要的精神支撑。",
+present:"现在你陷入严重的选择困境，既不甘心就此放手，又无法继续忍受不对等的对待，价值观与需求已经严重冲突，继续与离开都让你感到痛苦与纠结。",
+future:"你终将做出忠于自我的决定，不再为迎合对方委屈自己，未来你会遇到真正同频的关系，或彻底学会与自己和解，明白好的关系从不是勉强与牺牲。"
+},
+{
+name:"战车",
+past:"过去你一直靠意志力硬撑，面对矛盾与委屈从不轻易认输，努力维持关系表面的完整，哪怕身心俱疲也坚持扛下所有压力，独自消化所有负面情绪。",
+present:"当下你处于强烈的对抗与拉锯状态，和对方僵持，也和自己较劲，想赢回主动权却感到疲惫，想放弃又不甘心之前的付出，陷入进退两难的内耗。",
+future:"你将冲破所有阻碍，战车代表胜利与突破，未来你会摆脱当前的僵局，不再被情绪牵制，坚定走向自己选择的方向，所有坚持都会换来最终的解脱。"
+},
+{
+name:"正义",
+past:"你一直坚守公平与原则，对待关系认真负责，相信付出应有回报，也习惯讲道理、分对错，却在不对等的关系里屡屡受伤，发现道理抵不过冷漠与自私。",
+present:"现在你面临必须做出决断的时刻，不再愿意模糊边界、妥协退让，你内心渴望公平与尊重，也开始理性评估关系的价值，准备为自己争取应有的结果。",
+future:"你会得到公正的结局，正义牌代表因果与清算，过去所受的委屈会被弥补，不合理的捆绑会被解除，你将通过理性抉择获得解脱与应有的尊重。"
+},
+{
+name:"死神",
+past:"这段关系早已进入实质终结阶段，只是你一直不愿承认，强行维持表面完整，反复自我欺骗，试图用拖延与忍耐换来转机，却只是延长了痛苦周期。",
+present:"当下你正处于告别与重生的过渡期，痛苦、不舍与清醒交织，你知道必须结束却仍有留恋，害怕改变带来的未知，在彻底放手的边缘反复犹豫。",
+future:"你将完成彻底的告别与重生，死神牌不是结束而是新生，未来你会摆脱旧有消耗型关系，重建生活秩序，成为更独立、更强大、更爱自己的全新版本。"
+},
+{
+name:"恶魔",
+past:"你曾被情绪、依赖与执念深度捆绑，明明知道关系不健康却难以抽离，把对方的冷漠当作常态，把自我牺牲当作应该，陷入精神与情绪的双重束缚。",
+present:"当下你清醒地意识到自己被困住，想挣脱却有无力感，既厌恶这种状态又暂时找不到出口，内心充满挣扎，开始质疑自己为何一直被困在原地。",
+future:"你将彻底解开所有枷锁，挣脱执念与控制，不再被情绪绑架，看清束缚本质后果断离开，未来拥有真正的精神自由，不再被任何人与关系消耗。"
+},
+{
+name:"塔",
+past:"你经历过信念的突然崩塌，曾经的安全感与期待被瞬间打碎，那些你以为稳定的东西一夜之间颠覆，让你陷入崩溃与无助，被迫面对残酷真相。",
+present:"颠覆后的余波仍在影响你，你对关系失去信任，对未来缺乏安全感，不敢再轻易付出真心，处于自我保护的封闭状态，害怕再次受到伤害。",
+future:"崩塌是为了重建，塔牌之后是彻底觉醒，未来你会建立属于自己的稳固安全感，不再依赖他人，内心强大到不再惧怕失去，活得出清醒与底气。"
+},
+{
+name:"星星",
+past:"即使在最黑暗的时刻，你内心仍有微弱希望支撑，没有完全放弃自己，一直期待转机与被善待，这份微光让你撑过了很多无人理解的艰难时刻。",
+present:"当下你暂时看不到光亮，感到疲惫与绝望，觉得努力没有意义，希望变得遥远，情绪陷入低落，对未来不再抱有强烈期待。",
+future:"希望终将降临，星星代表治愈与指引，未来你会被温柔照亮，走出阴霾，得到情绪治愈，找到属于自己的方向，重新拥有对生活的热情与期待。"
+},
+{
+name:"太阳",
+past:"你也曾拥有过真诚明亮的快乐时光，那段日子你轻松、真实、被善待，不用伪装不用硬撑，是真正放松做自己的状态。",
+present:"现在你失去了往日的活力与笑容，生活被压抑与疲惫填满，感受不到快乐，变得沉默、敏感、不再轻易展露真实情绪。",
+future:"你将重获阳光般的快乐与自由，太阳牌代表温暖与新生，未来你会摆脱阴霾，重新找回笑容与活力，活成明亮、自在、不被束缚的自己。"
+}
+];
+
+let selPast = null, selPres = null, selFutu = null;
+
+function render(elemId, callback) {
+  const常量 box盒子 = document文档.getElementById(elemId元素ID);
+  tarot.forEach(item => {塔罗.遍历(item => {
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.innerText = item.name;
+    btn.onclick = () => {
+      box.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      callback(item);回调(项);
+    };
+    box.appendChild(btn);
+  });
+}
+
+render('pastBtns', o => selPast = o);
+render('presentBtns', o => selPres = o);
+render('futureBtns', o => selFutu = o);
+
+function generateReading() {
+  if (!selPast || !selPres || !selFutu) {如果 (!selPast || !selPres || !selFutu) {
+    alert('请依次选择过去、现在、未来三张牌');
+    return;
+  }
+  const cate = document.getElementById('category').value;
+  const res = document.getElementById('result');
+  res.style.display = 'block';
+  res.innerHTML = `
+<h3 style="color:#ffdf70;margin:0 0 16px 0;">${cate}·深度塔罗解读</h3>
+<p><b>过去 · ${selPast.name}</b><br>${selPast.past}</p><p>过去 ·${selPast.name}<br>${selPast.过去}</p>
+<p><b>现在 · ${selPres.name}</b><br>${selPres.present}</p><p>现在 ·${selPres.name}<br>${selPres.现在}</p>
+<p><b>未来 · ${selFutu.name}</b><br>${selFutu.future}</p><p>未来 ·${自未来.name}<br>${自未来.未来}</p>
+<p style="margin-top:20px;padding-top:14px;border-top:1px solid #444;color:#ccc;font-size:14px;">
+塔罗呈现的是能量趋势，真正的命运始终掌握在你自己手中。
+<br>愿你挣脱束缚，被温柔治愈，活得自由又闪亮。✨
+</p>
+  `;
+}
+</script>
+</body>
+</html>
